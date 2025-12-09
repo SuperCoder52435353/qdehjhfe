@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Math Solver | Professional Mathematics Problem Solver</title>
+    <meta name="description" content="AI-powered mathematics problem solver with image recognition">
+    <link rel="stylesheet" href="math-style.css">
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <!-- Math.js for calculations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+</head>
+<body>
+    <!-- Animated Background -->
+    <canvas id="mathParticles"></canvas>
+    <div class="gradient-bg"></div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo-animation">
+                    <svg viewBox="0 0 100 100" width="80" height="80">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="url(#mathGrad)" stroke-width="3"/>
+                        <text x="50" y="65" font-size="45" fill="url(#mathGrad)" text-anchor="middle" font-weight="bold">∑</text>
+                        <defs>
+                            <linearGradient id="mathGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#667eea"/>
+                                <stop offset="100%" style="stop-color:#764ba2"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <h1>AI Math Solver</h1>
+                <p>Professional Mathematics Problem Solver with AI</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="input-group">
+                    <input type="text" id="usernameInput" placeholder="Username" autocomplete="username">
+                    <span class="input-icon">👤</span>
+                </div>
+                
+                <div class="input-group">
+                    <input type="password" id="passwordInput" placeholder="Password" autocomplete="current-password">
+                    <span class="input-icon">🔒</span>
+                </div>
+                
+                <div class="remember-group">
+                    <label>
+                        <input type="checkbox" id="rememberMe">
+                        <span>Meni eslab qol</span>
+                    </label>
+                </div>
+                
+                <button id="loginBtn" class="btn-primary">
+                    <span>Kirish</span>
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="login-footer">
+                <p>🧮 Solve any math problem with AI assistance</p>
+                <p style="margin-top: 10px; font-size: 11px; opacity: 0.7;">v1.0 - AI Powered Math Solver</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Math Solver App -->
+    <div id="mathApp" class="page hidden">
+        <div class="math-container">
+            <!-- Header -->
+            <header class="math-header">
+                <div class="header-left">
+                    <div class="logo-small">
+                        <svg viewBox="0 0 100 100" width="40" height="40">
+                            <circle cx="50" cy="50" r="45" fill="none" stroke="url(#mathGrad2)" stroke-width="3"/>
+                            <text x="50" y="65" font-size="45" fill="url(#mathGrad2)" text-anchor="middle" font-weight="bold">∑</text>
+                            <defs>
+                                <linearGradient id="mathGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#667eea"/>
+                                    <stop offset="100%" style="stop-color:#764ba2"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                    <h2>AI Math Solver</h2>
+                </div>
+                <div class="header-right">
+                    <button id="openMathAdminChatBtn" class="btn-chat" title="Admin bilan chat">
+                        💬 <span id="mathUnreadCount" class="badge hidden">0</span>
+                    </button>
+                    <div class="user-info">
+                        <span id="mathCurrentUsername">User</span>
+                    </div>
+                    <button class="btn-logout" onclick="MathAuth.logout()">
+                        <svg viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="currentColor" d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Stats Bar -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-icon">🧮</div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="problemsSolved">0</span>
+                        <span class="stat-label">Yechilgan</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">📸</div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="imagesProcessed">0</span>
+                        <span class="stat-label">Rasmlar</span>
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <span class="stat-value" id="successRate">100%</span>
+                        <span class="stat-label">Muvaffaqiyat</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Upload Section -->
+                <div class="upload-section">
+                    <div class="upload-header">
+                        <h3>📷 Masala Rasmini Yuklang</h3>
+                        <p>Har qanday matematik masala - oddiy dan murakkabgacha</p>
+                    </div>
+
+                    <div class="upload-options">
+                        <input type="file" id="mathImageInput" accept="image/*" hidden>
+                        <input type="file" id="mathCameraInput" accept="image/*" capture="environment" hidden>
+                        
+                        <button id="uploadFromGalleryBtn" class="upload-btn">
+                            <svg viewBox="0 0 24 24" width="40" height="40">
+                                <path fill="currentColor" d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
+                            </svg>
+                            <span>Galereyadan</span>
+                        </button>
+
+                        <button id="takePhotoBtn" class="upload-btn">
+                            <svg viewBox="0 0 24 24" width="40" height="40">
+                                <path fill="currentColor" d="M12 15c1.66 0 2.99-1.34 2.99-3L15 6c0-1.66-1.34-3-3-3S9 4.34 9 6v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 15 6.7 12H5c0 3.41 2.72 6.23 6 6.72V22h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                            </svg>
+                            <span>Surat olish</span>
+                        </button>
+                    </div>
+
+                    <!-- Preview Area -->
+                    <div id="imagePreview" class="image-preview hidden">
+                        <img id="previewImage" alt="Problem image">
+                        <button id="removeImageBtn" class="btn-remove">✕</button>
+                    </div>
+
+                    <!-- Quick Math Input -->
+                    <div class="quick-input">
+                        <h4>⚡ Yoki tezkor yozing:</h4>
+                        <input type="text" id="quickMathInput" placeholder="Masala: 2x + 5 = 13">
+                        <button id="quickSolveBtn" class="btn-solve">Yechish</button>
+                    </div>
+
+                    <!-- Process Button -->
+                    <button id="processMathBtn" class="btn-process hidden">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                            <path fill="currentColor" d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+                        </svg>
+                        Masalani tahlil qilish
+                    </button>
+                </div>
+
+                <!-- Solution Section -->
+                <div class="solution-section">
+                    <div class="solution-header">
+                        <h3>🎯 Yechim va Tushuntirish</h3>
+                    </div>
+
+                    <div id="solutionResult" class="solution-result">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" width="60" height="60">
+                                <path fill="currentColor" d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                            </svg>
+                            <h4>Masala yechimini ko'rish</h4>
+                            <p>Rasm yuklang yoki masala yozing</p>
+                        </div>
+                    </div>
+
+                    <!-- History -->
+                    <div class="history-section">
+                        <div class="history-header">
+                            <h4>📜 Oxirgi yechimlar</h4>
+                            <button id="clearHistoryBtn" class="btn-clear-history">Tozalash</button>
+                        </div>
+                        <div id="historyList" class="history-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="mathAdminPanel" class="page hidden">
+        <div class="admin-container">
+            <header class="admin-header">
+                <h1>🛡️ Math Solver Admin Panel</h1>
+                <div class="admin-actions">
+                    <button onclick="MathAdmin.refreshAll()" class="btn-refresh">🔄 Yangilash</button>
+                    <button onclick="MathAuth.logout()" class="btn-logout">Exit</button>
+                </div>
+            </header>
+
+            <div class="admin-stats">
+                <div class="admin-stat-card">
+                    <div class="stat-icon-large">👥</div>
+                    <h3 id="totalMathUsers">0</h3>
+                    <p>Total Users</p>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="stat-icon-large">🧮</div>
+                    <h3 id="totalProblems">0</h3>
+                    <p>Problems Solved</p>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="stat-icon-large">💬</div>
+                    <h3 id="totalMathMessages">0</h3>
+                    <p>Messages</p>
+                </div>
+                <div class="admin-stat-card">
+                    <div class="stat-icon-large">📧</div>
+                    <h3 id="pendingMathChats">0</h3>
+                    <p>Pending Chats</p>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="MathAdmin.showTab('users', event)">👥 Users</button>
+                <button class="tab-btn" onclick="MathAdmin.showTab('logs', event)">📋 Logs</button>
+                <button class="tab-btn" onclick="MathAdmin.showTab('chats', event)">💬 Chats</button>
+                <button class="tab-btn" onclick="MathAdmin.showTab('settings', event)">⚙️ Settings</button>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="mathUsersTab" class="admin-tab active">
+                <div class="search-bar">
+                    <input type="text" id="mathUserSearch" placeholder="Foydalanuvchini qidirish..." oninput="MathAdmin.searchUsers()">
+                </div>
+                <div id="mathUsersContainer" class="users-list"></div>
+            </div>
+
+            <!-- Logs Tab -->
+            <div id="mathLogsTab" class="admin-tab hidden">
+                <div class="filter-bar">
+                    <select id="mathLogFilter" onchange="MathAdmin.filterLogs()">
+                        <option value="all">Barchasi</option>
+                        <option value="login">Login</option>
+                        <option value="solve">Solve</option>
+                        <option value="message">Messages</option>
+                        <option value="error">Errors</option>
+                    </select>
+                    <button onclick="MathAdmin.clearLogs()" class="btn-danger">Clear Logs</button>
+                </div>
+                <div id="mathLogContainer" class="log-list"></div>
+            </div>
+
+            <!-- Chats Tab -->
+            <div id="mathChatsTab" class="admin-tab hidden">
+                <div class="chats-layout">
+                    <div class="chat-users-list" id="mathChatUsersList"></div>
+                    <div class="chat-messages-area" id="mathChatMessagesArea">
+                        <div class="empty-chat">
+                            <svg viewBox="0 0 24 24" width="60" height="60">
+                                <path fill="currentColor" d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                            </svg>
+                            <p>Foydalanuvchini tanlang</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="mathSettingsTab" class="admin-tab hidden">
+                <div class="settings-panel">
+                    <h3 style="margin-bottom: 30px; font-size: 24px;">⚙️ Tizim Sozlamalari</h3>
+                    
+                    <div style="display: grid; gap: 20px;">
+                        <div class="settings-card">
+                            <h4>📊 Ma'lumotlar</h4>
+                            <p>Barcha foydalanuvchi ma'lumotlari va statistikani eksport qiling</p>
+                            <button onclick="MathAdmin.exportData()" class="btn-primary">📥 Eksport qilish</button>
+                        </div>
+
+                        <div class="settings-card danger">
+                            <h4>🗑️ Xavfli Zona</h4>
+                            <p>DIQQAT: Bu barcha ma'lumotlarni o'chiradi!</p>
+                            <button onclick="MathAdmin.clearAllData()" class="btn-danger">⚠️ Barchasini o'chirish</button>
+                        </div>
+
+                        <div class="settings-card">
+                            <h4>📈 Tizim Statistikasi</h4>
+                            <div id="mathSystemStats"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Chat Modal -->
+    <div id="mathUserChatModal" class="modal hidden">
+        <div class="modal-content chat-modal">
+            <div class="modal-header">
+                <h3>💬 Admin bilan Chat</h3>
+                <button id="closeMathUserChatBtn" class="btn-close" onclick="MathChatWithAdmin.closeChat()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="mathUserChatMessages" class="user-chat-messages"></div>
+            </div>
+            <div class="modal-footer">
+                <input type="text" id="mathUserChatInput" placeholder="Xabar yozing...">
+                <button id="mathUserChatSendBtn" class="btn-send" onclick="MathChatWithAdmin.sendMessage()">
+                    <svg viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="mathNotificationContainer" class="notification-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="mathLoadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p id="mathLoadingText">Yuklanmoqda...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="mathauth.js"></script>
+    <script src="mathsolver.js"></script>
+    <script src="mathadmin.js"></script>
+    <script src="mathchat.js"></script>
+</body>
+</html>
